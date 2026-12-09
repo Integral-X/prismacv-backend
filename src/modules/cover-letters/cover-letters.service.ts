@@ -26,7 +26,8 @@ import { MetricsService } from '@/modules/metrics/metrics.service';
 type CoverLetterTemplate =
   | 'classic_professional'
   | 'impact_story'
-  | 'concise_modern';
+  | 'concise_modern'
+  | 'german_anschreiben';
 
 const DEFAULT_COVER_LETTER_TEMPLATE: CoverLetterTemplate =
   'classic_professional';
@@ -35,6 +36,7 @@ const COVER_LETTER_TEMPLATE_LABELS: Record<CoverLetterTemplate, string> = {
   classic_professional: 'Classic Professional',
   impact_story: 'Impact Story',
   concise_modern: 'Concise Modern',
+  german_anschreiben: 'German Anschreiben (DIN 5008)',
 };
 
 @Injectable()
@@ -258,6 +260,30 @@ export class CoverLettersService {
     const closing = this.getClosing(tone);
 
     const paragraphs: string[] = [];
+
+    if (template === 'german_anschreiben') {
+      const subjectLine = `Subject: Application for ${jobTitle} at ${company}`;
+      const germanParagraphs: string[] = [
+        `With ${totalYears > 0 ? `${totalYears}+ years of hands-on experience` : 'focused experience'}${topSkills ? ` in ${topSkills}` : ''}, I am applying for the ${jobTitle} position at ${company}.`,
+      ];
+      if (topRole) {
+        const expText =
+          topRole.description?.slice(0, 220) ??
+          'delivered measurable engineering and business outcomes';
+        germanParagraphs.push(
+          `In my most recent role as ${topRole.title} at ${topRole.company}, I ${expText}. I am ready to apply this structured, outcome-focused approach to your team in Germany.`,
+        );
+      }
+      if (skills.length > 0) {
+        germanParagraphs.push(
+          `Key competencies (Kenntnisse): ${skills.slice(0, 8).join(', ')}.`,
+        );
+      }
+      germanParagraphs.push(
+        `My earliest possible start date (Eintrittstermin) is [Month / Notice Period], and my annual gross salary expectation (Gehaltsvorstellung) is EUR [Amount]. I look forward to discussing how I can contribute to ${company} in a personal interview.`,
+      );
+      return `${subjectLine}\n\nDear Hiring Team at ${company},\n\n${germanParagraphs.join('\n\n')}\n\nKind regards (Mit freundlichen Grüßen),\n${name}`;
+    }
 
     if (template === 'impact_story' && topRole?.description) {
       paragraphs.push(

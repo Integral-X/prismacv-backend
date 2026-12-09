@@ -5,6 +5,7 @@ const COVER_LETTER_TEMPLATES = [
   'classic_professional',
   'impact_story',
   'concise_modern',
+  'german_anschreiben',
 ] as const;
 
 export class CreateCoverLetterRequestDto {

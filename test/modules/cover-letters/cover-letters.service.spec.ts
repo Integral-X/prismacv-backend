@@ -133,4 +133,26 @@ describe('CoverLettersService', () => {
     expect(aiUsageService.refundQuota).not.toHaveBeenCalled();
     expect(result.content).toContain('Dear Hiring Manager');
   });
+
+  it('generates a German Anschreiben (DIN 5008) heuristic draft when fallback is used', async () => {
+    openAiProvider.isAvailable.mockReturnValue(false);
+
+    const result = await service.generate('user-1', {
+      cvId: 'cv-1',
+      jobTitle: 'Senior Backend Engineer',
+      company: 'SAP SE',
+      tone: 'formal',
+      template: 'german_anschreiben',
+    });
+
+    expect(openAiProvider.generateCoverLetter).not.toHaveBeenCalled();
+    expect(result.content).toContain(
+      'Subject: Application for Senior Backend Engineer at SAP SE',
+    );
+    expect(result.content).toContain('earliest possible start date');
+    expect(result.content).toContain('annual gross salary expectation');
+    expect(result.highlights).toContain(
+      'Template: German Anschreiben (DIN 5008)',
+    );
+  });
 });

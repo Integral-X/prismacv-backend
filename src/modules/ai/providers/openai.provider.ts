@@ -188,7 +188,11 @@ export class OpenAiProvider implements AiProvider {
     company?: string;
     tone?: string;
     jobDescription?: string;
-    template?: 'classic_professional' | 'impact_story' | 'concise_modern';
+    template?:
+      | 'classic_professional'
+      | 'impact_story'
+      | 'concise_modern'
+      | 'german_anschreiben';
   }): Promise<string> {
     const raw = await this.createStructuredCompletion(
       [
@@ -197,7 +201,7 @@ export class OpenAiProvider implements AiProvider {
         'Required key: content.',
         'content must be a complete, polished cover letter as plain text.',
         'Keep it concise (around 4-6 short paragraphs) and tailored to the role.',
-        'Respect the template style from input.template when provided: classic_professional, impact_story, or concise_modern.',
+        'Respect the template style from input.template when provided: classic_professional, impact_story, concise_modern, or german_anschreiben (German DIN 5008 Anschreiben structure with subject line, concise motivation and measurable results, earliest start date and salary expectation placeholder, and formal closing).',
       ].join(' '),
       {
         task: 'generate_cover_letter',

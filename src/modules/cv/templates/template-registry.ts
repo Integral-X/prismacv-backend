@@ -83,6 +83,14 @@ export const CV_TEMPLATES: readonly CvTemplate[] = [
     layout: 'single',
     category: 'creative',
   },
+  {
+    id: 'lebenslauf',
+    name: 'German Lebenslauf',
+    thumbnail: '/images/onboarding/resume_thumb_1.svg',
+    hasHeadshot: true,
+    layout: 'single',
+    category: 'professional',
+  },
 ] as const;
 
 export function findTemplateById(id: string): CvTemplate | undefined {

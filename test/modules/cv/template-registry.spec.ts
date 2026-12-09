@@ -5,8 +5,8 @@ import {
 } from '../../../src/modules/cv/templates/template-registry';
 
 describe('Template Registry', () => {
-  it('should contain 9 templates', () => {
-    expect(CV_TEMPLATES).toHaveLength(9);
+  it('should contain 10 templates', () => {
+    expect(CV_TEMPLATES).toHaveLength(10);
   });
 
   it('should have unique IDs', () => {
@@ -22,6 +22,15 @@ describe('Template Registry', () => {
       expect(template!.name).toBe('Classic');
     });
 
+    it('should return the German Lebenslauf template', () => {
+      const template = findTemplateById('lebenslauf');
+      expect(template).toBeDefined();
+      expect(template!.id).toBe('lebenslauf');
+      expect(template!.name).toBe('German Lebenslauf');
+      expect(template!.hasHeadshot).toBe(true);
+      expect(template!.layout).toBe('single');
+    });
+
     it('should return undefined for non-existent ID', () => {
       expect(findTemplateById('nonexistent')).toBeUndefined();
     });
@@ -29,7 +38,7 @@ describe('Template Registry', () => {
 
   describe('filterTemplates', () => {
     it('should return all templates with no filters', () => {
-      expect(filterTemplates()).toHaveLength(9);
+      expect(filterTemplates()).toHaveLength(10);
     });
 
     it('should filter by layout', () => {
