@@ -104,7 +104,32 @@ function dateRange(
   return `${s} – ${e}`;
 }
 
+function fmtGermanMonthYear(d: Date | string | null | undefined): string {
+  if (!d) return '';
+  const date = typeof d === 'string' ? new Date(d) : d;
+  if (isNaN(date.getTime())) return '';
+  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const year = date.getUTCFullYear();
+  return `${month}/${year}`;
+}
+
+function germanDateRange(
+  start: Date | string | null | undefined,
+  end: Date | string | null | undefined,
+  current?: boolean,
+): string {
+  const s = fmtGermanMonthYear(start);
+  const e = current ? 'Present' : fmtGermanMonthYear(end);
+  if (!s && !e) return '';
+  if (!e) return s;
+  return `${s} – ${e}`;
+}
+
 export function buildCvHtml(cv: CvPdfData): string {
+  if (cv.templateId === 'lebenslauf') {
+    return buildLebenslaufHtml(cv);
+  }
+
   const pi = cv.personalInfo;
   const accentColor = getAccentColor(cv.templateId);
   const layout = normalizeLayout(cv.layout);
@@ -425,4 +450,173 @@ function buildCustomSections(sections: CvPdfData['customSections']): string {
       return `<h2>${esc(s.title)}</h2>\n<div class="custom-entries">${entries}</div>`;
     })
     .join('\n');
+}
+
+// ─── German Tabular Lebenslauf PDF renderer ───────────────────────────────────
+
+function buildLebenslaufRow(leftDate: string, rightContent: string): string {
+  return `<div class="ll-row">
+  <div class="ll-date">${esc(leftDate)}</div>
+  <div class="ll-content">${rightContent}</div>
+</div>`;
+}
+
+function buildLebenslaufHtml(cv: CvPdfData): string {
+  const pi = cv.personalInfo;
+  const accent = '#0f2942';
+  const contactItems: string[] = [];
+  if (pi?.location) contactItems.push(`<span>${esc(pi.location)}</span>`);
+  if (pi?.phone) contactItems.push(`<span>${esc(pi.phone)}</span>`);
+  if (pi?.email) contactItems.push(`<span>${esc(pi.email)}</span>`);
+  if (pi?.linkedinUrl)
+    contactItems.push(
+      `<span><a href="${esc(pi.linkedinUrl)}">LinkedIn</a></span>`,
+    );
+  if (pi?.website)
+    contactItems.push(
+      `<span><a href="${esc(pi.website)}">${esc(pi.website)}</a></span>`,
+    );
+
+  const experienceRows = cv.experiences
+    .map(exp =>
+      buildLebenslaufRow(
+        germanDateRange(exp.startDate, exp.endDate, exp.current),
+        `<div class="ll-title">${esc(exp.title)}</div>
+         <div class="ll-sub">${esc(exp.company)}${exp.location ? ` · ${esc(exp.location)}` : ''}</div>
+         ${exp.description ? `<div class="ll-desc">${esc(exp.description)}</div>` : ''}`,
+      ),
+    )
+    .join('\n');
+
+  const educationRows = cv.education
+    .map(edu => {
+      const degree = [edu.degree, edu.field].filter(Boolean).join(' in ');
+      return buildLebenslaufRow(
+        germanDateRange(edu.startDate, edu.endDate),
+        `<div class="ll-title">${esc(degree || edu.institution)}</div>
+         <div class="ll-sub">${esc(edu.institution)}${edu.gpa ? ` · Grade/GPA: ${esc(edu.gpa)}` : ''}</div>`,
+      );
+    })
+    .join('\n');
+
+  const projectRows = cv.projects
+    .map(proj =>
+      buildLebenslaufRow(
+        germanDateRange(proj.startDate, proj.endDate),
+        `<div class="ll-title">${esc(proj.name)}${proj.url ? ` <a href="${esc(proj.url)}">[link]</a>` : ''}</div>
+         ${proj.description ? `<div class="ll-desc">${esc(proj.description)}</div>` : ''}`,
+      ),
+    )
+    .join('\n');
+
+  const certRows = cv.certifications
+    .map(cert =>
+      buildLebenslaufRow(
+        fmtGermanMonthYear(cert.issueDate),
+        `<div class="ll-title">${esc(cert.name)}${cert.credentialUrl ? ` <a href="${esc(cert.credentialUrl)}">[link]</a>` : ''}</div>
+         ${cert.issuer ? `<div class="ll-sub">${esc(cert.issuer)}</div>` : ''}`,
+      ),
+    )
+    .join('\n');
+
+  const skillsHtml = cv.skills.length
+    ? `<div class="ll-skills">${cv.skills
+        .map(
+          s =>
+            `<span class="ll-chip">${esc(s.name)}${s.level ? ` <small>(${esc(s.level)})</small>` : ''}</span>`,
+        )
+        .join('')}</div>`
+    : '';
+
+  const langsHtml = cv.languages.length
+    ? `<div class="ll-langs">${cv.languages
+        .map(
+          l =>
+            `<div class="ll-lang"><strong>${esc(l.name)}:</strong> ${esc(l.proficiency)}</div>`,
+        )
+        .join('')}</div>`
+    : '';
+
+  const todayGerman = new Date().toLocaleDateString('de-DE', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
+  const signaturePlace = pi?.location ? `${esc(pi.location)}, ` : '';
+
+  const sections: string[] = [];
+  if (pi?.summary) {
+    sections.push(
+      `<h2>Profile (Kurzprofil)</h2>\n<div class="ll-summary">${esc(pi.summary)}</div>`,
+    );
+  }
+  if (experienceRows) {
+    sections.push(
+      `<h2>Work Experience (Berufserfahrung)</h2>\n${experienceRows}`,
+    );
+  }
+  if (educationRows) {
+    sections.push(`<h2>Education (Ausbildung)</h2>\n${educationRows}`);
+  }
+  if (skillsHtml) {
+    sections.push(`<h2>Key Competencies (Kenntnisse)</h2>\n${skillsHtml}`);
+  }
+  if (projectRows) {
+    sections.push(`<h2>Projects (Projekte)</h2>\n${projectRows}`);
+  }
+  if (certRows) {
+    sections.push(`<h2>Certifications (Zertifikate)</h2>\n${certRows}`);
+  }
+  if (langsHtml) {
+    sections.push(`<h2>Languages (Sprachkenntnisse)</h2>\n${langsHtml}`);
+  }
+  for (const cs of cv.customSections) {
+    const entries = buildCustomEntries(cs.entries);
+    if (entries) {
+      sections.push(
+        `<h2>${esc(cs.title)}</h2>\n<div class="ll-desc">${entries}</div>`,
+      );
+    }
+  }
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 9.5pt; line-height: 1.45; color: #1f2937; }
+  .ll-header { border-bottom: 2px solid ${accent}; padding-bottom: 10pt; margin-bottom: 12pt; }
+  .ll-eyebrow { font-size: 8pt; font-weight: 700; letter-spacing: 2pt; text-transform: uppercase; color: #475569; margin-bottom: 3pt; }
+  h1 { font-size: 20pt; font-weight: 700; color: ${accent}; letter-spacing: -0.2pt; margin-bottom: 5pt; }
+  .ll-contact { font-size: 8.5pt; color: #475569; display: flex; flex-wrap: wrap; gap: 4pt 14pt; }
+  h2 { font-size: 10pt; font-weight: 700; color: ${accent}; text-transform: uppercase; letter-spacing: 0.8pt; border-bottom: 1px solid #cbd5e1; padding-bottom: 3pt; margin: 13pt 0 7pt; }
+  .ll-summary { font-size: 9.5pt; color: #334155; }
+  .ll-row { display: flex; gap: 14pt; margin-bottom: 8pt; align-items: flex-start; }
+  .ll-date { width: 96pt; flex-shrink: 0; font-size: 8.5pt; font-weight: 600; color: #475569; padding-top: 1pt; }
+  .ll-content { flex: 1; }
+  .ll-title { font-size: 10pt; font-weight: 700; color: #0f172a; }
+  .ll-sub { font-size: 8.8pt; color: #475569; margin-bottom: 2pt; }
+  .ll-desc { font-size: 9pt; color: #334155; }
+  .ll-skills { display: flex; flex-wrap: wrap; gap: 4pt 8pt; }
+  .ll-chip { font-size: 8.5pt; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 3pt; padding: 2pt 6pt; color: #1e293b; }
+  .ll-chip small { color: #64748b; }
+  .ll-langs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4pt 16pt; font-size: 9pt; }
+  .ll-footer { margin-top: 22pt; padding-top: 10pt; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; font-size: 8.5pt; color: #64748b; }
+  a { color: ${accent}; text-decoration: none; }
+</style>
+</head>
+<body>
+  <header class="ll-header">
+    <div class="ll-eyebrow">Lebenslauf</div>
+    <h1>${esc(pi?.fullName)}</h1>
+    <div class="ll-contact">${contactItems.join('')}</div>
+  </header>
+  ${sections.join('\n')}
+  <footer class="ll-footer">
+    <span>${signaturePlace}${todayGerman}</span>
+    <span>${esc(pi?.fullName)}</span>
+  </footer>
+</body>
+</html>`;
 }

@@ -244,4 +244,31 @@ describe('buildCvHtml', () => {
       );
     });
   });
+
+  describe('German Lebenslauf template', () => {
+    it('renders tabular Lebenslauf layout with MM/YYYY dates and German section labels', () => {
+      const html = buildCvHtml(
+        makeCv({
+          templateId: 'lebenslauf',
+          personalInfo: {
+            fullName: 'Ada Lovelace',
+            email: 'ada@example.com',
+            phone: '+49 170 1234567',
+            location: 'Berlin, Germany',
+            website: null,
+            linkedinUrl: null,
+            summary: 'Senior distributed systems engineer.',
+          },
+        }),
+      );
+
+      expect(html).toContain('<div class="ll-eyebrow">Lebenslauf</div>');
+      expect(html).toContain('<h2>Work Experience (Berufserfahrung)</h2>');
+      expect(html).toContain('<h2>Education (Ausbildung)</h2>');
+      expect(html).toContain('<h2>Languages (Sprachkenntnisse)</h2>');
+      expect(html).toContain('01/2020 – Present');
+      expect(html).toContain('01/1830 – 01/1835');
+      expect(html).toContain('Berlin, Germany,');
+    });
+  });
 });
