@@ -1,95 +1,113 @@
-export type TemplateLayout = 'single' | 'two-column';
-export type TemplateCategory = 'professional' | 'modern' | 'creative';
-
 export interface CvTemplate {
   id: string;
   name: string;
   thumbnail: string;
   hasHeadshot: boolean;
-  layout: TemplateLayout;
-  category: TemplateCategory;
+  layout: 'single' | 'two-column';
+  category: 'professional' | 'modern' | 'creative';
 }
 
+/**
+ * Curated catalog of 12 Germany & EU career templates (ExpatDE Career).
+ * Covers German tabular Lebenslauf, Berlin tech ATS layouts, DACH executive,
+ * Munich two-column engineering, academic/research, and creative studio formats.
+ */
 export const CV_TEMPLATES: readonly CvTemplate[] = [
   {
-    id: 'classic',
-    name: 'Classic',
-    thumbnail: '/images/onboarding/resume_thumb_1.svg',
-    hasHeadshot: true,
-    layout: 'single',
-    category: 'professional',
-  },
-  {
-    id: 'horizon',
-    name: 'Horizon',
-    thumbnail: '/images/onboarding/resume_thumb_2.svg',
-    hasHeadshot: false,
-    layout: 'two-column',
-    category: 'modern',
-  },
-  {
-    id: 'prism',
-    name: 'Prism',
-    thumbnail: '/images/onboarding/resume_thumb_3.svg',
-    hasHeadshot: true,
-    layout: 'two-column',
-    category: 'creative',
-  },
-  {
-    id: 'executive',
-    name: 'Executive',
-    thumbnail: '/images/onboarding/resume_thumb_1.svg',
-    hasHeadshot: false,
-    layout: 'single',
-    category: 'professional',
-  },
-  {
-    id: 'nova',
-    name: 'Nova',
-    thumbnail: '/images/onboarding/resume_thumb_2.svg',
-    hasHeadshot: true,
-    layout: 'single',
-    category: 'modern',
-  },
-  {
-    id: 'mosaic',
-    name: 'Mosaic',
-    thumbnail: '/images/onboarding/resume_thumb_3.svg',
-    hasHeadshot: false,
-    layout: 'two-column',
-    category: 'creative',
-  },
-  {
-    id: 'pinnacle',
-    name: 'Pinnacle',
-    thumbnail: '/images/onboarding/resume_thumb_1.svg',
-    hasHeadshot: true,
-    layout: 'two-column',
-    category: 'professional',
-  },
-  {
-    id: 'slate',
-    name: 'Slate',
-    thumbnail: '/images/onboarding/resume_thumb_2.svg',
-    hasHeadshot: false,
-    layout: 'single',
-    category: 'modern',
-  },
-  {
-    id: 'vivid',
-    name: 'Vivid',
-    thumbnail: '/images/onboarding/resume_thumb_3.svg',
-    hasHeadshot: true,
-    layout: 'single',
-    category: 'creative',
-  },
-  {
     id: 'lebenslauf',
-    name: 'German Lebenslauf',
-    thumbnail: '/images/onboarding/resume_thumb_1.svg',
+    name: 'DIN Lebenslauf',
+    thumbnail: '/images/templates/lebenslauf.svg',
     hasHeadshot: true,
     layout: 'single',
     category: 'professional',
+  },
+  {
+    id: 'berlin-tech',
+    name: 'Berlin Tech',
+    thumbnail: '/images/templates/berlin-tech.svg',
+    hasHeadshot: false,
+    layout: 'single',
+    category: 'modern',
+  },
+  {
+    id: 'frankfurt-executive',
+    name: 'Frankfurt Executive',
+    thumbnail: '/images/templates/frankfurt-executive.svg',
+    hasHeadshot: true,
+    layout: 'single',
+    category: 'professional',
+  },
+  {
+    id: 'munich-mittelstand',
+    name: 'Munich Engineering',
+    thumbnail: '/images/templates/munich-mittelstand.svg',
+    hasHeadshot: true,
+    layout: 'two-column',
+    category: 'professional',
+  },
+  {
+    id: 'hamburg-minimal',
+    name: 'Hamburg Minimal',
+    thumbnail: '/images/templates/hamburg-minimal.svg',
+    hasHeadshot: false,
+    layout: 'single',
+    category: 'modern',
+  },
+  {
+    id: 'blue-card-compact',
+    name: 'Blue Card One-Pager',
+    thumbnail: '/images/templates/blue-card-compact.svg',
+    hasHeadshot: false,
+    layout: 'two-column',
+    category: 'modern',
+  },
+  {
+    id: 'heidelberg-academic',
+    name: 'Heidelberg Academic',
+    thumbnail: '/images/templates/heidelberg-academic.svg',
+    hasHeadshot: false,
+    layout: 'single',
+    category: 'professional',
+  },
+  {
+    id: 'cologne-studio',
+    name: 'Cologne Studio',
+    thumbnail: '/images/templates/cologne-studio.svg',
+    hasHeadshot: true,
+    layout: 'two-column',
+    category: 'creative',
+  },
+  {
+    id: 'stuttgart-precision',
+    name: 'Stuttgart Precision',
+    thumbnail: '/images/templates/stuttgart-precision.svg',
+    hasHeadshot: true,
+    layout: 'single',
+    category: 'professional',
+  },
+  {
+    id: 'zurich-classic',
+    name: 'DACH Classic',
+    thumbnail: '/images/templates/zurich-classic.svg',
+    hasHeadshot: true,
+    layout: 'single',
+    category: 'professional',
+  },
+  {
+    id: 'amsterdam-product',
+    name: 'EU Product & Growth',
+    thumbnail: '/images/templates/amsterdam-product.svg',
+    hasHeadshot: true,
+    layout: 'two-column',
+    category: 'modern',
+  },
+  {
+    id: 'vienna-editorial',
+    name: 'Vienna Editorial',
+    thumbnail: '/images/templates/vienna-editorial.svg',
+    hasHeadshot: false,
+    layout: 'single',
+    category: 'creative',
   },
 ] as const;
 
@@ -98,8 +116,8 @@ export function findTemplateById(id: string): CvTemplate | undefined {
 }
 
 export function filterTemplates(options?: {
-  layout?: TemplateLayout;
-  category?: TemplateCategory;
+  layout?: string;
+  category?: string;
   hasHeadshot?: boolean;
 }): CvTemplate[] {
   if (!options) return [...CV_TEMPLATES];
@@ -110,8 +128,9 @@ export function filterTemplates(options?: {
     if (
       options.hasHeadshot !== undefined &&
       t.hasHeadshot !== options.hasHeadshot
-    )
+    ) {
       return false;
+    }
     return true;
   });
 }

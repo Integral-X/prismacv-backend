@@ -126,12 +126,22 @@ function germanDateRange(
 }
 
 export function buildCvHtml(cv: CvPdfData): string {
-  if (cv.templateId === 'lebenslauf') {
+  if (
+    cv.templateId === 'lebenslauf' ||
+    cv.templateId === 'stuttgart-precision'
+  ) {
     return buildLebenslaufHtml(cv);
   }
 
   const pi = cv.personalInfo;
   const accentColor = getAccentColor(cv.templateId);
+  const isSerif =
+    cv.templateId === 'frankfurt-executive' ||
+    cv.templateId === 'heidelberg-academic' ||
+    cv.templateId === 'zurich-classic';
+  const fontFamily = isSerif
+    ? "Georgia, 'Times New Roman', serif"
+    : "'Helvetica Neue', Helvetica, Arial, sans-serif";
   const layout = normalizeLayout(cv.layout);
   const body = layout
     ? buildOrderedSections(cv, layout)
@@ -143,7 +153,7 @@ export function buildCvHtml(cv: CvPdfData): string {
 <meta charset="UTF-8">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 10pt; line-height: 1.45; color: #222; }
+  body { font-family: ${fontFamily}; font-size: 10pt; line-height: 1.45; color: #222; }
   h1 { font-size: 22pt; color: ${accentColor}; margin-bottom: 2pt; }
   h2 { font-size: 12pt; color: ${accentColor}; border-bottom: 1.5px solid ${accentColor}; padding-bottom: 3pt; margin: 14pt 0 8pt; text-transform: uppercase; letter-spacing: 0.5pt; }
   h3 { font-size: 10.5pt; font-weight: 600; margin-bottom: 1pt; }
@@ -173,6 +183,18 @@ ${body}
 
 function getAccentColor(templateId: string | null): string {
   const colors: Record<string, string> = {
+    lebenslauf: '#0f2942',
+    'berlin-tech': '#be3a0e',
+    'frankfurt-executive': '#1c1917',
+    'munich-mittelstand': '#1e3a5f',
+    'hamburg-minimal': '#27272a',
+    'blue-card-compact': '#be3a0e',
+    'heidelberg-academic': '#1e293b',
+    'cologne-studio': '#9a3412',
+    'stuttgart-precision': '#0f2942',
+    'zurich-classic': '#14120f',
+    'amsterdam-product': '#1d4ed8',
+    'vienna-editorial': '#be3a0e',
     '1': '#1a5276',
     '2': '#2e86c1',
     '3': '#8e44ad',
@@ -183,7 +205,7 @@ function getAccentColor(templateId: string | null): string {
     '8': '#2e86c1',
     '9': '#8e44ad',
   };
-  return colors[templateId ?? ''] ?? '#1a5276';
+  return colors[templateId ?? ''] ?? '#14120f';
 }
 
 // `includeSummary` keeps the summary in the header for the default render;
