@@ -59,10 +59,13 @@ export class EmailService {
         pass: this.configService.get<string>('SMTP_PASS', ''),
       },
       from: {
-        name: this.configService.get<string>('SMTP_FROM_NAME', 'PrismaCV'),
+        name: this.configService.get<string>(
+          'SMTP_FROM_NAME',
+          'ExpatDE Career',
+        ),
         email: this.configService.get<string>(
           'SMTP_FROM_EMAIL',
-          'noreply@prismacv.com',
+          'noreply@expatde.com',
         ),
       },
     };
@@ -162,7 +165,10 @@ export class EmailService {
     otpCode: string,
     userName?: string,
   ): Promise<boolean> {
-    const appName = this.configService.get<string>('APP_NAME', 'PrismaCV');
+    const appName = this.configService.get<string>(
+      'APP_NAME',
+      'ExpatDE Career',
+    );
     const expiryMinutes = this.configService.get<number>(
       'OTP_EXPIRY_MINUTES',
       10,
@@ -194,7 +200,10 @@ export class EmailService {
     otpCode: string,
     userName?: string,
   ): Promise<boolean> {
-    const appName = this.configService.get<string>('APP_NAME', 'PrismaCV');
+    const appName = this.configService.get<string>(
+      'APP_NAME',
+      'ExpatDE Career',
+    );
     const expiryMinutes = this.configService.get<number>(
       'OTP_EXPIRY_MINUTES',
       10,
@@ -222,7 +231,10 @@ export class EmailService {
    * Send welcome email after successful verification
    */
   async sendWelcomeEmail(email: string, userName?: string): Promise<boolean> {
-    const appName = this.configService.get<string>('APP_NAME', 'PrismaCV');
+    const appName = this.configService.get<string>(
+      'APP_NAME',
+      'ExpatDE Career',
+    );
     const frontendUrl = this.configService.get<string>(
       'FRONTEND_URL',
       'http://localhost:3000',
@@ -252,10 +264,13 @@ export class EmailService {
     email: string,
     userName?: string,
   ): Promise<boolean> {
-    const appName = this.configService.get<string>('APP_NAME', 'PrismaCV');
+    const appName = this.configService.get<string>(
+      'APP_NAME',
+      'ExpatDE Career',
+    );
     const supportEmail = this.configService.get<string>(
       'SUPPORT_EMAIL',
-      'support@prismacv.com',
+      'hello@expatde.com',
     );
 
     const templateData: PasswordChangeEmailTemplateData = {
@@ -282,7 +297,10 @@ export class EmailService {
     email: string,
     userName?: string,
   ): Promise<boolean> {
-    const appName = this.configService.get<string>('APP_NAME', 'PrismaCV');
+    const appName = this.configService.get<string>(
+      'APP_NAME',
+      'ExpatDE Career',
+    );
 
     const templateData: AccountDeletionEmailTemplateData = {
       appName,
@@ -310,7 +328,10 @@ export class EmailService {
       userName?: string;
     },
   ): Promise<boolean> {
-    const appName = this.configService.get<string>('APP_NAME', 'PrismaCV');
+    const appName = this.configService.get<string>(
+      'APP_NAME',
+      'ExpatDE Career',
+    );
 
     const templateData: CvShareViewEmailTemplateData = {
       appName,
@@ -343,7 +364,10 @@ export class EmailService {
       userName?: string;
     },
   ): Promise<boolean> {
-    const appName = this.configService.get<string>('APP_NAME', 'PrismaCV');
+    const appName = this.configService.get<string>(
+      'APP_NAME',
+      'ExpatDE Career',
+    );
 
     const templateData: BillingReceiptEmailTemplateData = {
       appName,

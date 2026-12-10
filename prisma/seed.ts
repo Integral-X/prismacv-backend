@@ -22,7 +22,7 @@ async function seedBillingPlans(client: PrismaClient): Promise<void> {
     {
       code: 'FREE' as const,
       name: 'Free',
-      description: 'Core resume builder features',
+      description: 'German Lebenslauf builder, A4 PDF export, and job tracker',
       priceMonthlyCents: 0,
       priceYearlyCents: 0,
       stripePriceMonthly: null,
@@ -31,18 +31,20 @@ async function seedBillingPlans(client: PrismaClient): Promise<void> {
     {
       code: 'PRO' as const,
       name: 'Pro',
-      description: 'Advanced AI and optimization features',
+      description:
+        'Unlimited CVs, DIN 5008 Anschreiben drafts, and full ATS keyword checks',
       priceMonthlyCents: 1900,
-      priceYearlyCents: 19000,
+      priceYearlyCents: 16800,
       stripePriceMonthly: process.env.STRIPE_PRICE_PRO_MONTHLY ?? null,
       stripePriceYearly: process.env.STRIPE_PRICE_PRO_YEARLY ?? null,
     },
     {
       code: 'TEAM' as const,
       name: 'Team',
-      description: 'Collaboration and team management features',
-      priceMonthlyCents: 4900,
-      priceYearlyCents: 49000,
+      description:
+        'For career coaches, relocation teams, and bootcamps supporting multiple candidates',
+      priceMonthlyCents: 3900,
+      priceYearlyCents: 34800,
       stripePriceMonthly: process.env.STRIPE_PRICE_TEAM_MONTHLY ?? null,
       stripePriceYearly: process.env.STRIPE_PRICE_TEAM_YEARLY ?? null,
     },
@@ -165,7 +167,7 @@ async function seedPublicResumeExamples(
             create: {
               id: uuidv7(),
               fullName: example.fullName,
-              email: `examples+${example.slug}@prismacv.dev`,
+              email: `examples+${example.slug}@expatde.com`,
               location: example.location,
               summary: example.summary,
             },
@@ -175,7 +177,7 @@ async function seedPublicResumeExamples(
               data: [
                 {
                   id: uuidv7(),
-                  company: 'PrismaCV Labs',
+                  company: 'Berlin Cloud GmbH',
                   title: example.headlineRole,
                   location: example.location,
                   startDate: new Date('2021-01-01'),
@@ -313,10 +315,10 @@ async function main() {
 
   // ── Seed sample user + CV for development ────────────────────────────
   if (process.env.NODE_ENV !== 'production') {
-    const sampleEmail = 'demo@prismacv.dev';
+    const sampleEmail = 'demo@expatde.com';
     const sampleUser = await prisma.user.upsert({
       where: { email: sampleEmail },
-      update: {},
+      update: { emailVerified: true, plan: 'PRO' },
       create: {
         id: uuidv7(),
         email: sampleEmail,
@@ -324,6 +326,8 @@ async function main() {
         name: 'Demo User',
         role: 'REGULAR',
         isMasterAdmin: false,
+        emailVerified: true,
+        plan: 'PRO',
         provider: null,
       },
     });
@@ -343,7 +347,7 @@ async function main() {
           title: 'Full-Stack Developer',
           slug: 'full-stack-developer',
           status: 'PUBLISHED',
-          templateId: '1',
+          templateId: 'lebenslauf',
           isDefault: true,
           personalInfo: {
             create: {

@@ -1,9 +1,43 @@
 import { Controller, Get, Query, HttpCode, HttpStatus } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiQuery } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiQuery,
+  ApiPropertyOptional,
+} from '@nestjs/swagger';
+import { IsEnum, IsOptional, IsString } from 'class-validator';
 import { Public } from '@/common/decorators/public.decorator';
 import { PaginationQueryDto } from '@/shared/dto/pagination-query.dto';
 import { InterviewService } from './interview.service';
-import type { InterviewDifficulty } from '@prisma/client';
+import { InterviewDifficulty } from '@prisma/client';
+
+class InterviewQuestionsQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ description: 'Filter by target role' })
+  @IsOptional()
+  @IsString()
+  role?: string;
+
+  @ApiPropertyOptional({ description: 'Filter by question category' })
+  @IsOptional()
+  @IsString()
+  category?: string;
+
+  @ApiPropertyOptional({
+    description: 'Filter by difficulty',
+    enum: InterviewDifficulty,
+  })
+  @IsOptional()
+  @IsEnum(InterviewDifficulty)
+  difficulty?: InterviewDifficulty;
+
+  @ApiPropertyOptional({
+    description: 'Set to "true" to shuffle results',
+  })
+  @IsOptional()
+  @IsString()
+  random?: string;
+}
 
 @ApiTags('Interview Preparation')
 @Public()
@@ -26,19 +60,13 @@ export class InterviewController {
   })
   @ApiQuery({ name: 'random', required: false })
   @ApiResponse({ status: 200, description: 'Paginated question list' })
-  async getQuestions(
-    @Query() pagination: PaginationQueryDto,
-    @Query('role') role?: string,
-    @Query('category') category?: string,
-    @Query('difficulty') difficulty?: InterviewDifficulty,
-    @Query('random') random?: string,
-  ) {
+  async getQuestions(@Query() query: InterviewQuestionsQueryDto) {
     const result = await this.interviewService.findAll(
-      pagination,
-      role,
-      category,
-      difficulty,
-      random === 'true',
+      query,
+      query.role,
+      query.category,
+      query.difficulty,
+      query.random === 'true',
     );
     return {
       data: result.data.map(q => ({
