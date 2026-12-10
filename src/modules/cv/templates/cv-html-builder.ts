@@ -28,6 +28,7 @@ interface CvPdfData {
     website: string | null;
     linkedinUrl: string | null;
     summary: string | null;
+    avatarUrl?: string | null;
   } | null;
   experiences: {
     company: string;
@@ -208,6 +209,34 @@ function getAccentColor(templateId: string | null): string {
   return colors[templateId ?? ''] ?? '#14120f';
 }
 
+function safeAvatarSrc(url: string | null | undefined): string | null {
+  if (!url) return null;
+  const trimmed = url.trim();
+  if (
+    /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(trimmed) ||
+    /^https?:\/\//i.test(trimmed)
+  ) {
+    return esc(trimmed);
+  }
+  return null;
+}
+
+function renderPdfDescription(
+  desc: string | null | undefined,
+  className: string,
+): string {
+  if (!desc) return '';
+  const lines = desc
+    .split('\n')
+    .map(l => l.replace(/^[•\-*]\s*/, '').trim())
+    .filter(Boolean);
+  if (lines.length <= 1) {
+    return `<div class="${className}">${esc(desc)}</div>`;
+  }
+  const items = lines.map(l => `<li>${esc(l)}</li>`).join('');
+  return `<ul class="${className} pdf-bullets">${items}</ul>`;
+}
+
 // `includeSummary` keeps the summary in the header for the default render;
 // when a layout is present, summary becomes a reorderable/hideable section.
 function buildHeader(
@@ -230,6 +259,21 @@ function buildHeader(
     includeSummary && pi.summary
       ? `\n<div class="summary">${esc(pi.summary)}</div>`
       : '';
+  const avatarSrc = safeAvatarSrc(pi.avatarUrl);
+  const avatarImg = avatarSrc
+    ? `<img src="${avatarSrc}" alt="" style="width:62pt;height:78pt;object-fit:cover;border-radius:3pt;border:1px solid #cbd5e1;" />`
+    : '';
+
+  if (avatarImg) {
+    return `
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14pt;">
+  <div>
+    <h1>${esc(pi.fullName)}</h1>
+    <div class="contact">${parts.join('')}</div>${summary}
+  </div>
+  ${avatarImg}
+</div>`;
+  }
 
   return `
 <h1>${esc(pi.fullName)}</h1>
@@ -505,7 +549,7 @@ function buildLebenslaufHtml(cv: CvPdfData): string {
         germanDateRange(exp.startDate, exp.endDate, exp.current),
         `<div class="ll-title">${esc(exp.title)}</div>
          <div class="ll-sub">${esc(exp.company)}${exp.location ? ` · ${esc(exp.location)}` : ''}</div>
-         ${exp.description ? `<div class="ll-desc">${esc(exp.description)}</div>` : ''}`,
+         ${renderPdfDescription(exp.description, 'll-desc')}`,
       ),
     )
     .join('\n');
@@ -601,6 +645,11 @@ function buildLebenslaufHtml(cv: CvPdfData): string {
     }
   }
 
+  const avatarSrc = safeAvatarSrc(pi?.avatarUrl);
+  const avatarHtml = avatarSrc
+    ? `<img class="ll-avatar" src="${avatarSrc}" alt="" />`
+    : '';
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -608,7 +657,8 @@ function buildLebenslaufHtml(cv: CvPdfData): string {
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 9.5pt; line-height: 1.45; color: #1f2937; }
-  .ll-header { border-bottom: 2px solid ${accent}; padding-bottom: 10pt; margin-bottom: 12pt; }
+  .ll-header { border-bottom: 2px solid ${accent}; padding-bottom: 10pt; margin-bottom: 12pt; display: flex; justify-content: space-between; align-items: flex-start; gap: 14pt; }
+  .ll-avatar { width: 68pt; height: 86pt; object-fit: cover; object-position: top; border-radius: 2.5pt; border: 1px solid #cbd5e1; flex-shrink: 0; }
   .ll-eyebrow { font-size: 8pt; font-weight: 700; letter-spacing: 2pt; text-transform: uppercase; color: #475569; margin-bottom: 3pt; }
   h1 { font-size: 20pt; font-weight: 700; color: ${accent}; letter-spacing: -0.2pt; margin-bottom: 5pt; }
   .ll-contact { font-size: 8.5pt; color: #475569; display: flex; flex-wrap: wrap; gap: 4pt 14pt; }
@@ -620,6 +670,8 @@ function buildLebenslaufHtml(cv: CvPdfData): string {
   .ll-title { font-size: 10pt; font-weight: 700; color: #0f172a; }
   .ll-sub { font-size: 8.8pt; color: #475569; margin-bottom: 2pt; }
   .ll-desc { font-size: 9pt; color: #334155; }
+  .pdf-bullets { padding-left: 13pt; margin-top: 2pt; }
+  .pdf-bullets li { margin-bottom: 2pt; }
   .ll-skills { display: flex; flex-wrap: wrap; gap: 4pt 8pt; }
   .ll-chip { font-size: 8.5pt; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 3pt; padding: 2pt 6pt; color: #1e293b; }
   .ll-chip small { color: #64748b; }
@@ -630,9 +682,12 @@ function buildLebenslaufHtml(cv: CvPdfData): string {
 </head>
 <body>
   <header class="ll-header">
-    <div class="ll-eyebrow">Lebenslauf</div>
-    <h1>${esc(pi?.fullName)}</h1>
-    <div class="ll-contact">${contactItems.join('')}</div>
+    <div>
+      <div class="ll-eyebrow">Lebenslauf</div>
+      <h1>${esc(pi?.fullName)}</h1>
+      <div class="ll-contact">${contactItems.join('')}</div>
+    </div>
+    ${avatarHtml}
   </header>
   ${sections.join('\n')}
   <footer class="ll-footer">
